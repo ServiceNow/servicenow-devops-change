@@ -63,7 +63,13 @@ async function tryFetch({
 
         const errorMessage = error.message;
         if (errorMessage) {
-          const errorObject = JSON.parse(errorMessage);
+          let errorObject;
+          try {
+            errorObject = JSON.parse(errorMessage);
+          } catch {
+            // Unexpected exceptions from doFetch are not polling status messages.
+            throw error;
+          }
           if (errorObject && errorObject.statusCode == "201") {
              prevPollChangeDetails = errorObject.details;
           }else if(errorObject && errorObject.status == "error"){
